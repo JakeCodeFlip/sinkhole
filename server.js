@@ -18,7 +18,7 @@ export function createGameServer({ bank = loadBank(), log = console.log } = {}) 
     if (url.pathname === '/healthz') return end(200, 'text/plain', 'ok', { 'cache-control': 'no-store' });
     if (url.pathname === '/qr.svg') {
       const code = (url.searchParams.get('r') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
-      const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim() === 'https' ? 'https' : 'http', host = String(req.headers.host || '').replace(/[^\w.:[\]-]/g, '');
+      const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim() === 'https' ? 'https' : 'http', host = String(req.headers.host || '').replace(/[^\w.:[\]-]/g, '').slice(0, 255);
       const q = qrcode(0, 'M'); q.addData(`${proto}://${host}/?r=${code}`); q.make();
       return end(200, TYPES['.svg'], q.createSvgTag({ cellSize: 8, margin: 16, scalable: true }), { 'cache-control': 'no-store' });
     }
@@ -44,7 +44,7 @@ export function createGameServer({ bank = loadBank(), log = console.log } = {}) 
       ws.alive = true; const now = Date.now(); tokens = Math.min(40, tokens + (now - last) / 50); last = now; if (tokens < 1) return; tokens--;
       let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== 'object') return;
       try {
-        const enter = r => { if (room && room !== r) room.drop(ws); room = r; r.touched = Date.now(); };
+        const enter = r => { if (room && room !== r) { room.drop(ws); if (!room.tv && !room.players.length) { room.close(); rooms.delete(room.code); } } room = r; r.touched = Date.now(); };
         const find = () => rooms.get(String(m.room || '').toUpperCase().trim());
         switch (m.t) {
           case 'ping': return send(ws, { t: 'pong' });

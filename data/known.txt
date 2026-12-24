@@ -1,56 +1,113 @@
+ Willemstad
+Abu Dhabi
+Abuja
+Accra
+Adamstown
+Addis Ababa
 Afghanistan
 Albania
 Algeria
+Algiers
+Alofi
 American Samoa
+Amman
+Amsterdam
 Andorra
+Andorra la Vella
 Angola
 Anguilla
+Ankara
+Antananarivo
 Antarctica
 Antigua and Barbuda
+Apia
 Argentina
 Armenia
 Aruba
+Ashgabat
+Asmara
+Asuncion
+Athens
 Australia
 Austria
+Avarua
 Azerbaijan
+Baghdad
 Bahamas
 Bahrain
+Baku
+Bamako
+Bandar Seri Begawan
+Bangkok
 Bangladesh
+Bangui
+Banjul
 Barbados
+Basse-Terre
+Basseterre
+Beijing
+Beirut
 Belarus
 Belgium
+Belgrade
 Belize
+Belmopan
 Benin
+Berlin
 Bermuda
+Bern
 Bhutan
+Bishkek
+Bissau
+Bogota
 Bolivia
 Bonaire
 Bosnia and Herzegovina
 Botswana
 Bouvet Island
+Brasilia
+Bratislava
 Brazil
+Brazzaville
+Bridgetown
 British Indian Ocean Territory
 Brunei
 Brunei Darussalam
+Brussels
+Bucharest
+Budapest
+Buenos Aires
 Bulgaria
 Burkina Faso
 Burundi
 Cabo Verde
+Cairo
 Cambodia
 Cameroon
 Canada
+Canberra
 Cape Verde
+Caracas
+Castries
+Cayenne
 Cayman Islands
 Central African Republic
 Chad
+Charlotte Amalie
 Chile
 China
+Chisinau
 Christmas Island
+Ciudad de la Paz
+Cockburn Town
 Cocos (Keeling) Islands
 Colombia
+Colombo
 Comoros
+Conakry
 Congo
 Cook Islands
+Copenhagen
 Costa Rica
 Croatia
 Cuba
@@ -58,13 +115,25 @@ Curaçao
 Cyprus
 Czechia
 Côte d'Ivoire
+Dakar
+Damascus
 Denmark
+Dhaka
+Diego Garcia
+Dili
 Djibouti
+Dodoma
+Doha
 Dominica
 Dominican Republic
+Douglas
+Dublin
+Dushanbe
+East Jerusalem
 Ecuador
 Egypt
 El Salvador
+El-Aaiun
 England
 Equatorial Guinea
 Eritrea
@@ -75,31 +144,49 @@ Falkland Islands (Malvinas)
 Faroe Islands
 Fiji
 Finland
+Flying Fish Cove
+Fort-de-France
 France
+Freetown
 French Guiana
 French Polynesia
 French Southern Territories
+Funafuti
 Gabon
+Gaborone
 Gambia
+George Town
+Georgetown
 Georgia
 Germany
 Ghana
 Gibraltar
+Gitega
 Greece
 Greenland
 Grenada
+Grytviken
 Guadeloupe
 Guam
 Guatemala
+Guatemala City
 Guernsey
 Guinea
 Guinea-Bissau
+Gustavia
 Guyana
+Hagatna
 Haiti
+Hamilton
+Hanoi
+Harare
+Havana
 Heard Island and McDonald Islands
+Helsinki
 Holy See (Vatican City State)
 Honduras
 Hong Kong
+Honiara
 Hungary
 Iceland
 India
@@ -107,20 +194,36 @@ Indonesia
 Iran
 Iraq
 Ireland
+Islamabad
 Isle of Man
 Israel
 Italy
 Ivory Coast
+Jakarta
 Jamaica
+Jamestown
 Japan
 Jersey
+Jerusalem
 Jordan
+Juba
+Kabul
+Kampala
+Kathmandu
 Kazakhstan
 Kenya
+Khartoum
+Kigali
+Kingston
+Kingstown
+Kinshasa
 Kiribati
 Korea
 Kosovo
+Kuala Lumpur
 Kuwait
+Kuwait City
+Kyiv
 Kyrgyzstan
 Lao People's Democratic Republic
 Laos
@@ -128,39 +231,78 @@ Latvia
 Lebanon
 Lesotho
 Liberia
+Libreville
 Libya
 Liechtenstein
+Lilongwe
+Lima
+Lisbon
 Lithuania
+Ljubljana
+Lome
+London
+Longyearbyen
+Luanda
+Lusaka
 Luxembourg
 Macao
 Madagascar
+Madrid
+Majuro
 Malawi
 Malaysia
 Maldives
+Male
 Mali
 Malta
+Mamoudzou
+Managua
+Manama
+Manila
+Maputo
+Mariehamn
+Marigot
 Marshall Islands
 Martinique
+Maseru
+Mata Utu
 Mauritania
 Mauritius
 Mayotte
+Mbabane
+Melekeok
 Mexico
+Mexico City
 Micronesia
+Minsk
+Mogadishu
 Moldova
 Monaco
 Mongolia
+Monrovia
 Montenegro
+Montevideo
 Montserrat
 Morocco
+Moroni
+Moscow
 Mozambique
+Muscat
 Myanmar
+N'Djamena
+Nairobi
 Namibia
+Nassau
 Nauru
+Nay Pyi Taw
 Nepal
 Netherlands
 New Caledonia
+New Delhi
 New Zealand
+Niamey
 Nicaragua
+Nicosia
 Niger
 Nigeria
 Niue
@@ -169,45 +311,99 @@ North Korea
 North Macedonia
 Northern Mariana Islands
 Norway
+Nouakchott
+Noumea
+Nuku'alofa
+Nur-Sultan
+Nuuk
 Oman
+Oranjestad
+Oslo
+Ottawa
+Ouagadougou
+Pago Pago
 Pakistan
 Palau
 Palestine
+Palikir
 Panama
+Panama City
+Papeete
 Papua New Guinea
 Paraguay
+Paramaribo
+Paris
 Peru
 Philippines
+Philipsburg
+Phnom Penh
 Pitcairn
+Plymouth
+Podgorica
 Poland
+Port Louis
+Port Moresby
+Port Vila
+Port of Spain
+Port-au-Prince
+Port-aux-Francais
+Porto-Novo
 Portugal
+Prague
+Praia
+Pretoria
+Pristina
 Puerto Rico
+Pyongyang
 Qatar
+Quito
+Rabat
+Reykjavik
+Riga
+Riyadh
+Road Town
 Romania
+Rome
+Roseau
 Russia
 Russian Federation
 Rwanda
 Réunion
 Saint Barthélemy
 Saint Helena
+Saint Helier
 Saint Kitts and Nevis
 Saint Lucia
 Saint Martin (French part)
 Saint Pierre and Miquelon
 Saint Vincent and the Grenadines
+Saint-Denis
+Saint-Pierre
+Saipan
 Samoa
+San Jose
+San Juan
 San Marino
+San Salvador
+Sanaa
+Santiago
+Santo Domingo
+Sao Tome
 Sao Tome and Principe
+Sarajevo
 Saudi Arabia
 Scotland
 Senegal
+Seoul
 Serbia
 Seychelles
 Sierra Leone
 Singapore
 Sint Maarten (Dutch part)
+Skopje
 Slovakia
 Slovenia
+Sofia
 Solomon Islands
 Somalia
 South Africa
@@ -216,22 +412,43 @@ South Korea
 South Sudan
 Spain
 Sri Lanka
+St Peter Port
+St. George's
+St. John's
+Stanley
+Stockholm
+Sucre
 Sudan
 Suriname
+Suva
 Svalbard and Jan Mayen
 Sweden
 Switzerland
 Syria
 Syrian Arab Republic
+Taipei
 Taiwan
 Tajikistan
+Tallinn
 Tanzania
+Tarawa
+Tashkent
+Tbilisi
+Tegucigalpa
+Tehran
 Thailand
+The Valley
+Thimphu
 Timor-Leste
+Tirana
 Togo
 Tokelau
+Tokyo
 Tonga
+Torshavn
 Trinidad and Tobago
+Tripoli
+Tunis
 Tunisia
 Turkey
 Turkmenistan
@@ -240,21 +457,55 @@ Tuvalu
 Türkiye
 Uganda
 Ukraine
+Ulaanbaatar
 United Arab Emirates
 United Kingdom
 United States
 United States Minor Outlying Islands
 Uruguay
 Uzbekistan
+Vaduz
+Valletta
 Vanuatu
+Vatican City
 Venezuela
+Victoria
+Vienna
+Vientiane
 Viet Nam
 Vietnam
+Vilnius
 Virgin Islands
 Wales
 Wallis and Futuna
+Warsaw
+Washington
+Wellington
+West Island
 Western Sahara
+Willemstad
+Windhoek
+Yamoussoukro
+Yaounde
+Yaren
 Yemen
+Yerevan
+Zagreb
 Zambia
 Zimbabwe
+bitch
+boob
+boobs
+cock
+cocks
+dick
+dicks
+penis
+porn
+pussy
+slut
+tits
+vagina
+vodka
+whore
 Åland Islands

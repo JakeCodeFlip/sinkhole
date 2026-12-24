@@ -86,7 +86,7 @@ button[aria-disabled=true]{background:var(--panel2);color:var(--dim)}
 .col{position:absolute;left:0;top:0;text-align:center;transition:transform .9s cubic-bezier(.4,0,.2,1)}
 .col.new{transition:none}
 .plate{position:absolute;left:2px;right:2px;top:.6rem;height:7.2rem;background:var(--panel);border-top:.6rem solid var(--c);padding:.1rem .2rem 0;white-space:nowrap;overflow:hidden}
-.pname{font:800 3.2rem/3.7rem var(--display);height:3.7rem
+.pname{font:800 3.2rem/3.7rem var(--display);height:3.7rem}
 .pname span{display:inline-block;transform-origin:50% 50%}
 .pdepth{font:600 2.6rem/2.8rem var(--display);color:var(--dim);font-variant-numeric:tabular-nums}
 .pdepth.bump{color:var(--lamp)}

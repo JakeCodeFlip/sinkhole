@@ -586,12 +586,12 @@ if (saved?.room && saved?.tvToken) tvToken = saved.tvToken; else saved = null;
 function toStart() { saved = null; store.set(K_ROOM, null); S = null; phaseKey = ''; prevIds = null; creating = false; show('start'); $('paused').hidden = true; $('go').removeAttribute('aria-busy'); setText($('go'), 'Open a room'); paintSurface(); focusHome(true); }
 const net = connect({
   hello: () => saved ? { t: 'tv', room: saved.room, tvToken: saved.tvToken } : creating ? { t: 'create', seen: seen() } : null,
-  onStatus(ok) { clearTimeout(lostT); if (ok) $('lost').hidden = true; else lostT = setTimeout(() => { $('lost').hidden = false; }, 900); },
+  onStatus(ok) { if (ok) { clearTimeout(lostT); lostT = null; $('lost').hidden = true; } else lostT ??= setTimeout(() => { $('lost').hidden = false; }, 900); },
   onMessage(m) {
     if (m.t === 'created') { creating = false; saved = { room: m.room, tvToken: m.tvToken }; store.set(K_ROOM, saved); }
     else if (m.t === 'state') { if (!saved || (m.state.room && m.state.room !== saved.room)) return; S = m.state; render(); }
     else if (m.t === 'error') {
-      if (m.code === 'badtv' || (m.code === 'noroom' && saved)) { const had = !!S; toStart(); if (had) toast('That room has closed. Open a new one.'); }
+      if (m.code === 'badtv' || (m.code === 'noroom' && saved)) { const had = !!S, moved = /another TV/.test(m.msg || ''), keep = moved && store.get(K_ROOM); toStart(); if (keep) store.set(K_ROOM, keep); /* the other tab still needs it */ if (had) toast(moved ? m.msg : 'That room has closed. Open a new one.'); }
       else { if (creating) { creating = false; $('go').removeAttribute('aria-busy'); setText($('go'), 'Open a room'); } toast(m.msg || 'That didn’t work.'); }
     }
   },

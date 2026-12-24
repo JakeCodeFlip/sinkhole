@@ -19,9 +19,12 @@ export function connect({ hello, onMessage, onStatus = () => {} }) {
       if (m.t !== 'pong') onMessage(m); };
     s.onclose = () => { if (s !== ws || stopped) return; onStatus(false); timer = setTimeout(open, Math.min(4000, 300 * 2 ** tries++)); };
   };
-  const revive = () => { if (stopped) return; if (!ws || ws.readyState > 1 || Date.now() - lastSeen > 20000) { const old = ws; ws = null; try { old?.close(); } catch {} onStatus(false); open(); } };
+  const revive = force => { if (stopped) return; if (force || !ws || ws.readyState > 1 || Date.now() - lastSeen > 20000) { const old = ws; ws = null; try { old?.close(); } catch {} onStatus(false); open(); } };
+  // After sleep or a change of network a socket can look open and be dead. Ask, and don't wait long for an answer.
+  const probe = () => { const s = ws, asked = Date.now(); if (s?.readyState !== 1) return revive(s?.readyState === 0 && asked - lastSeen > 4000);
+    s.send('{"t":"ping"}'); setTimeout(() => { if (s === ws && lastSeen < asked) revive(true); }, 3000); };
   const beat = setInterval(() => { if (ws?.readyState === 1) ws.send('{"t":"ping"}'); if (Date.now() - lastSeen > 20000) revive(); }, 7000);
-  addEventListener('online', revive); document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ws?.readyState === 1) ws.send('{"t":"ping"}'); revive(); } });
+  addEventListener('online', probe); document.addEventListener('visibilitychange', () => { if (!document.hidden) probe(); });
   open();
-  return { send(m) { if (ws?.readyState === 1) { ws.send(JSON.stringify(m)); return true; } return false; }, stop() { stopped = true; clearInterval(beat); ws?.close(); } };
+  return { send(m) { if (ws?.readyState === 1) { ws.send(JSON.stringify(m)); probe(); return true; } return false; }, stop() { stopped = true; clearInterval(beat); ws?.close(); } };
 }

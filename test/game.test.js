@@ -1,4 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import WebSocket from 'ws';
+import http from 'node:http';
 import { createGameServer } from '../server.js'; import { makeBank } from '../lib/bank.js'; import { buildIndex, match } from '../lib/match.js';
 
 const answers = { 10: ['Lemon', 'Sponge'], 15: ['Toothpaste tube|toothpaste'], 30: ['Stress ball', 'Accordion'], 60: ['Bagpipes'], 85: ['Turkey baster'], 100: ['Whoopee cushion'] };
@@ -88,3 +89,86 @@ test('junk input is survivable', async t => {
 
 test('matching', () => { const i = buildIndex(answers);
   assert.equal(match(i, 'The Lemons!').status, 'locked'); assert.equal(match(i, 'lemno').status, 'confirm'); assert.equal(match(i, 'melon').status, 'reject'); assert.equal(match(i, '???').status, 'reject'); });
+
+// ---- regressions ----
+test('one phone never holds two seats, and leaves none behind when it drops', async t => {
+  const { tv, room, client, made } = await setup(t, 1); const c = await client();
+  c.send({ t: 'join', room: made.room, name: 'Ann' }); c.send({ t: 'join', room: made.room, name: 'Anna' }); await tv.until(x => x.state.players.some(p => p.name === 'Anna')); assert.equal(tv.state.players.length, 2);
+  c.ws.terminate(); await tv.until(x => !x.state.players[1].connected);
+  tv.send({ t: 'join', room: made.room, name: 'Telly' }); await tv.got('joined'); tv.ws.terminate(); await sleep(50); assert.equal(room.tv, null); assert.ok(!room.players.find(p => p.name === 'Telly').conn);
+});
+
+test('a short dropout does not cost a player the round', async t => {
+  const { tv, room, phones, client, made, skip } = await setup(t, 2); const [a, b] = phones;
+  a.send({ t: 'start' }); await tv.until(x => x.state.phase === 'intro'); await skip('answer'); await say(a, 'lemon'); b.ws.terminate(); await tv.until(x => !x.state.players[1].connected); await sleep(1000);
+  const b2 = await client({ t: 'join', room: made.room, name: '', token: b.me.token }); await b2.until(x => x.state?.phase === 'answer'); await sleep(900);
+  assert.equal(room.phase, 'answer'); assert.ok(room.remaining() > 18000); await say(b2, 'bagpipes'); assert.ok(room.players[1].lock.ms > 1500 && room.players[1].lock.ms < 6000);
+  await tv.until(x => x.state.phase === 'reveal'); assert.deepEqual(tv.state.players.map(p => p.score), [10, 60]);
+});
+
+test('a dropout in the closing moments survives a pause too', async t => {
+  const { tv, room, phones, client, made, skip } = await setup(t, 2); const [a, b] = phones;
+  a.send({ t: 'start' }); await tv.until(x => x.state.phase === 'intro'); await skip('answer'); await say(a, 'lemon'); b.ws.terminate(); await tv.until(x => !x.state.players[1].connected); a.send({ t: 'pause' }); await tv.until(x => x.state.paused); assert.ok(room.left <= 3000);
+  const b2 = await client({ t: 'join', room: made.room, name: '', token: b.me.token }); await b2.until(x => x.state); assert.ok(room.paused && room.left > 18000); a.send({ t: 'pause' }); await tv.until(x => !x.state.paused); assert.ok(tv.state.remainingMs > 18000);
+});
+
+test('a phone asleep when the next game starts keeps its seat; one gone for good does not', async t => {
+  const { tv, room, phones, client, made } = await setup(t, 3); const [a, b, c] = phones;
+  a.send({ t: 'start' }); await tv.until(x => x.state.phase === 'intro'); room.finish(); b.ws.terminate(); c.ws.terminate(); await tv.until(x => x.state.phase === 'final' && !x.state.players[1].connected && !x.state.players[2].connected);
+  room.players[2].goneAt -= 6 * 60e3; tv.send({ t: 'again' }); await tv.until(x => x.state.gameNo === 2); assert.deepEqual(tv.state.players.map(p => p.id), [a.me.id, b.me.id]);
+  const b2 = await client({ t: 'join', room: made.room, name: 'P1', token: b.me.token }); assert.equal((await b2.got('joined')).id, b.me.id); await b2.until(x => x.state?.you?.active);
+});
+
+test('phones that are long gone are cleared after returning to the lobby', async t => {
+  const { tv, room, phones } = await setup(t, 2); phones[0].send({ t: 'start' }); await tv.until(x => x.state.phase === 'intro'); phones[1].ws.terminate(); await tv.until(x => !x.state.players[1].connected);
+  const p = room.players[1]; clearTimeout(p.goneTimer); p.goneAt -= 60e3; p.goneTimer = null; tv.send({ t: 'lobby' }); await tv.until(x => x.state.phase === 'lobby'); assert.ok(p.goneTimer); room.expire(p, 10); await tv.until(x => x.state.players.length === 1);
+});
+
+test('a vote nobody can cast does not run its full time', async t => {
+  const { tv, phones, skip } = await setup(t, 2); const [a, b] = phones; a.send({ t: 'start' }); await tv.until(x => x.state.phase === 'intro'); await skip('answer'); await say(a, 'wet towel', 'reject'); await say(b, 'lemon'); await skip('reveal');
+  a.send({ t: 'challenge' }); await a.until(x => x.state.you.challenged); b.ws.terminate(); await tv.until(x => !x.state.players[1].connected); await skip('vote');
+  await tv.until(x => x.state.phase === 'intro' && x.state.round === 2, 5000); assert.equal(tv.state.lastVote[0].result, false);
+});
+
+test('the clock stops when the last connected player leaves', async t => {
+  const { tv, room, phones, skip } = await setup(t, 2); phones[0].send({ t: 'start' }); await tv.until(x => x.state.phase === 'intro'); await skip('answer'); phones[1].ws.terminate(); await tv.until(x => !x.state.players[1].connected);
+  phones[0].send({ t: 'leave' }); await tv.until(x => x.state.players.length === 1); assert.ok(room.paused);
+});
+
+test('somebody still wins after the winner leaves the final', async t => {
+  const { tv, room, phones } = await setup(t, 3); phones[0].send({ t: 'start' }); await tv.until(x => x.state.phase === 'intro'); room.finish(); room.final.standings = room.players.map((p, i) => ({ id: p.id, score: 30 - i * 10, place: i + 1 }));
+  phones[0].send({ t: 'leave' }); await tv.until(x => x.state.players.length === 2); assert.deepEqual(tv.state.final.standings.map(s => s.place), [1, 2]);
+});
+
+test('names must be visible', async t => {
+  const { client, made, tv } = await setup(t, 0); const c = await client(); for (const name of ['\u3164', '\u2800\u2800', '\u200b']) { c.msgs = []; c.send({ t: 'join', room: made.room, name }); await c.got('error', 'badname'); }
+  c.send({ t: 'join', room: made.room, name: 'Zoe\u0308\tK' }); await tv.until(x => x.state.players[0]?.name === 'Zoë K');
+});
+
+test('an overlong Host header cannot take the server down', async t => {
+  const { g } = await setup(t, 0); const code = await new Promise((r, no) => http.get({ port: g.server.address().port, path: '/qr.svg?r=ABCD', headers: { host: 'a'.repeat(4000) } }, s => { s.resume(); r(s.statusCode); }).on('error', no)); assert.equal(code, 200);
+});
+
+test('opening another room closes the empty one it replaces', async t => {
+  const { g, client } = await setup(t, 1); const c = await client(); for (let i = 0; i < 5; i++) c.send({ t: 'create' }); await c.until(x => x.msgs.filter(m => m.t === 'created').length === 5); assert.equal(g.rooms.size, 2);
+});
+
+test('plurals match both ways, and a misspelling listed elsewhere is still corrected', () => {
+  const i = buildIndex({ 10: ['Cookies', 'Shoes', 'Hoodie', 'Oboe', 'Knife', 'Fisherman', 'Potatoes', 'Berry', 'Prizes', 'Bus', 'CD', 'Goose'] });
+  for (const [typed, want] of [['cookie', 'Cookies'], ['shoe', 'Shoes'], ['hoodies', 'Hoodie'], ['oboes', 'Oboe'], ['knives', 'Knife'], ['fishermen', 'Fisherman'], ['potato', 'Potatoes'], ['berries', 'Berry'], ['prize', 'Prizes'], ['buses', 'Bus'], ['cds', 'CD'], ['geese', 'Goose']]) { const m = match(i, typed); assert.equal(m.status, 'locked', typed); assert.equal(m.answer.text, want); }
+  const P = (id, row) => ({ id, category: 'food', text: id, note: '', index: buildIndex({ 10: row }) }), b = makeBank([P('a', ['Raccoon|racoon', 'Austria']), P('b', ['Raccoon', 'Austria'])], ['Australia']);
+  assert.equal(match(b.prompts[1].index, 'racoon', b.known).answer?.text, 'Raccoon'); assert.equal(match(b.prompts[1].index, 'australia', b.known).status, 'reject');
+});
+
+test('net.js notices a dead socket quickly after waking or sending', async t => {
+  const socks = [], wake = [], real = {}; let alive = true;
+  class Fake { constructor() { this.readyState = 0; this.sent = []; socks.push(this); setTimeout(() => { this.readyState = 1; this.onopen(); }, 5); }
+    send(m) { this.sent.push(m); if (alive && m.includes('ping')) setTimeout(() => this.onmessage({ data: '{"t":"pong"}' }), 5); } close() { this.readyState = 2; } }
+  const fakes = { WebSocket: Fake, location: { protocol: 'http:', host: 'x' }, document: { hidden: false, addEventListener: (_, f) => wake.push(f) }, addEventListener: () => {} };
+  for (const k of Object.keys(fakes)) { real[k] = Object.getOwnPropertyDescriptor(globalThis, k); Object.defineProperty(globalThis, k, { value: fakes[k], configurable: true, writable: true }); }
+  t.after(() => { for (const k of Object.keys(fakes)) real[k] ? Object.defineProperty(globalThis, k, real[k]) : delete globalThis[k]; });
+  const { connect } = await import('../public/net.js'), up = [], net = connect({ hello: () => ({ t: 'join' }), onMessage() {}, onStatus: v => up.push(v) }); t.after(() => net.stop());
+  await sleep(20); wake[0](); await sleep(3200); assert.equal(socks.length, 1, 'a healthy socket is kept');
+  alive = false; wake[0](); await sleep(3200); assert.equal(socks.length, 2); assert.deepEqual(up, [true, false, true]); assert.match(socks[1].sent[0], /join/);
+  net.send({ t: 'answer', text: 'x' }); await sleep(3200); assert.equal(socks.length, 3);
+});
