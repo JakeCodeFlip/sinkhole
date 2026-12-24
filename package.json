@@ -1,0 +1,25 @@
+{
+  "name": "sinkhole",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A rare-answer party game: one TV, up to 12 phones.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/game.test.js",
+    "check": "node tools/validate.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "playwright-core": "^1.66.1"
+  }
+}

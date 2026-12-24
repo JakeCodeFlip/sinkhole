@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sinkhole on TV</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23140F14' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23FFC93C' d='M3 21l2-10 6-6h10l6 6 2 10z'/%3E%3Cpath fill='%23FFF6D0' d='M12 11h8v7h-8z'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/tv.css">
+</head>
+<body data-screen="wait">
+<canvas id="world" aria-hidden="true"></canvas>
+<canvas id="surface" aria-hidden="true"></canvas>
+<canvas id="section" aria-hidden="true"></canvas>
+<canvas id="dust" aria-hidden="true"></canvas>
+
+<main>
+  <section id="start" class="screen">
+    <h1 id="title" aria-label="Sinkhole"><span aria-hidden="true">SINKH</span><span aria-hidden="true" id="bigO"><i></i><b>O</b></span><span aria-hidden="true">LE</span></h1>
+    <div class="pitch">
+      <p>One question, one answer each. The rarer yours is, the further you fall, and deepest wins.</p>
+      <button id="go" class="btn primary huge">Open a room</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen">
+    <div class="join">
+      <img id="qr" alt="QR code that opens the join page" width="300" height="300">
+      <div class="how">
+        <p class="open">Scan this, or open</p>
+        <p id="url"></p>
+        <p class="open">and type the room code</p>
+        <p id="code"></p>
+      </div>
+    </div>
+    <div class="rules">
+      <div class="sets">
+        <button class="set" data-set="clash"><span>If two answers match</span><b></b></button>
+        <button class="set" data-set="rounds"><span>Prompts</span><b></b></button>
+        <button class="set" data-set="seconds"><span>Time to answer</span><b></b></button>
+        <button class="set" data-set="votes"><span>Vote on rejected answers</span><b></b></button>
+      </div>
+      <p id="topics"></p>
+      <div id="cats" role="group" aria-label="Topics"></div>
+      <button id="startgame" class="btn primary">Start the descent</button>
+    </div>
+    <p id="empty">Nobody down here yet. Scan the code to be first.</p>
+  </section>
+
+  <section id="play" class="screen">
+    <div class="ask">
+      <p id="prompt"></p>
+      <p id="note"></p>
+    </div>
+    <div class="clock">
+      <p id="num"></p>
+      <p id="numsub"></p>
+    </div>
+    <div id="notice" hidden></div>
+    <div id="fuse"><i></i><b></b></div>
+  </section>
+
+  <section id="reveal" class="screen">
+    <div id="bands"></div>
+  </section>
+
+  <section id="vote" class="screen">
+    <h2>Should it count?</h2>
+    <p id="votesub"></p>
+    <div id="cards"></div>
+  </section>
+
+  <section id="final" class="screen">
+    <div class="win"><p id="winner"></p><p id="windepth"></p></div>
+    <div id="champ" aria-hidden="true"></div>
+    <ol id="ranks"></ol>
+    <div class="extras"><div id="best"></div><ul id="awards"></ul></div>
+    <div class="finalbtns">
+      <button id="again" class="btn primary">Play again</button>
+      <button id="tolobby" class="btn">Back to lobby</button>
+      <p id="fnotice"></p>
+    </div>
+  </section>
+
+  <div id="rig" aria-hidden="true"><div id="rail"></div></div>
+    <div id="callout">
+      <div class="said"><p id="who"></p><p id="answer"></p></div>
+      <div class="worth"><p id="pts"></p><p id="tier"></p></div>
+      <div id="missed"><p>Nobody said</p><ul></ul></div>
+    </div>
+</main>
+
+<header id="bar">
+  <p id="where"></p>
+  <p id="room"><span></span><b></b></p>
+  <button id="skip" class="mini">Skip</button>
+  <button id="pause" class="mini">Pause</button>
+  <button id="mute" class="mini"></button>
+</header>
+
+<div id="paused" class="cover" hidden>
+  <p class="big">Paused</p>
+  <p class="sub">Everyone just hang there.</p>
+  <div><button id="resume" class="btn primary">Carry on</button><button id="quit" class="btn">End game</button></div>
+</div>
+<p id="waiting">Finding your room</p>
+<p id="lost" role="status" hidden>Lost the connection. Trying again.</p>
+<p id="toast" role="alert"></p>
+<script type="module" src="/tv.js"></script>
+</body>
+</html>

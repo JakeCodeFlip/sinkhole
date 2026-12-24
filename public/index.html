@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#140F14">
+<meta name="description" content="A rare-answer party game. Your phone is the controller.">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="Sinkhole">
+<title>Sinkhole</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/phone.css">
+<script type="module" src="/phone.js"></script>
+</head>
+<body>
+<div id="app" data-view="join">
+  <svg id="ground" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="g1" d="M0 34 38 22 92 40 131 26 188 44 236 30 301 46 352 28 400 40V200H0Z"/>
+    <path class="g2" d="M0 78 54 90 98 72 160 92 214 80 268 98 330 76 400 92V200H0Z"/>
+    <path class="g3" d="M0 134 44 120 112 138 170 122 232 142 290 126 346 144 400 128V200H0Z"/>
+    <path class="g4" d="M0 172 70 164 128 180 206 166 270 182 338 168 400 178V200H0Z"/>
+    <path class="gem" d="M58 106 66 98 75 104 71 115 61 116ZM318 152 327 146 334 155 326 163ZM205 104 211 99 217 105 212 112Z"/>
+  </svg>
+
+  <header id="bar" hidden>
+    <p id="me"><span id="meName" class="tag"></span><span id="meDepth"></span></p>
+    <p id="roundNo"></p>
+    <button id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false">Menu</button>
+  </header>
+
+  <main id="main">
+    <section id="join" aria-labelledby="gameTitle">
+      <h1 id="gameTitle" aria-label="Sinkhole"><span aria-hidden="true">S</span><span aria-hidden="true">i</span><span aria-hidden="true">n</span><span aria-hidden="true">k</span><span aria-hidden="true">h</span><span aria-hidden="true">o</span><span aria-hidden="true">l</span><span aria-hidden="true">e</span></h1>
+      <p id="pitch">The less obvious your answer, the further you fall.</p>
+      <form id="joinForm" novalidate autocomplete="off">
+        <div class="field" id="codeField">
+          <label for="code">Room code</label>
+          <input id="code" name="room" type="text" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" aria-describedby="joinMsg" placeholder="ABCD">
+        </div>
+        <div class="field" id="nameField">
+          <label for="name">Your name</label>
+          <input id="name" name="nickname" type="text" maxlength="12" autocomplete="nickname" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-describedby="joinMsg">
+        </div>
+        <button id="joinBtn" class="primary" type="submit">Join</button>
+        <p id="joinMsg" class="msg" role="alert"></p>
+      </form>
+      <button id="rejoinBtn" class="plain" type="button" hidden></button>
+      <p id="tvLink">Setting up the TV? <a href="/tv">Open the TV screen</a></p>
+    </section>
+
+    <section id="returning" hidden>
+      <h2 id="returningText"></h2>
+      <button id="returningCancel" class="plain" type="button">Use a different code</button>
+    </section>
+
+    <section id="lobby" hidden>
+      <div class="hello">
+        <h1 id="lobbyName" class="slab"></h1>
+        <p class="big">Look at the TV</p>
+        <p id="lobbyWait" class="dim"></p>
+      </div>
+      <h2 id="hereTitle"></h2>
+      <ul id="here"></ul>
+      <p id="summary"></p>
+      <form id="settings" hidden>
+        <h2>Game settings</h2>
+        <fieldset id="setClash" class="rows"><legend>When people give the same answer</legend></fieldset>
+        <fieldset id="setRounds" class="seg"><legend>Prompts per game</legend></fieldset>
+        <fieldset id="setSeconds" class="seg"><legend>Seconds to answer</legend></fieldset>
+        <fieldset id="setCats" class="chips"><legend>Topics</legend></fieldset>
+        <p id="catsNote" class="dim" role="status"></p>
+        <fieldset id="setVotes" class="rows"><legend>Rejected answers</legend></fieldset>
+      </form>
+    </section>
+
+    <section id="play" hidden>
+      <div id="clock" aria-hidden="true"><div id="track"><i id="fill"></i></div><b id="secs"></b></div>
+      <div id="ask">
+        <h1 id="prompt"></h1>
+        <p id="note"></p>
+      </div>
+      <form id="answerForm" class="off" novalidate autocomplete="off">
+        <label class="sr" for="answer">Your answer</label>
+        <input id="answer" name="answer" type="text" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="answerMsg" placeholder="Your answer">
+        <button id="lockBtn" class="primary" type="submit">Lock in</button>
+      </form>
+      <p id="answerMsg" class="msg" role="status"></p>
+
+      <div id="locked" class="panel" hidden>
+        <p class="lead">Locked in</p>
+        <p id="lockedText" class="slab"></p>
+        <p id="waiting" class="dim"></p>
+      </div>
+      <div id="late" class="panel" hidden>
+        <p class="big">You’re in from the next prompt</p>
+        <p class="dim">Watch the TV until then.</p>
+      </div>
+      <div id="reveal" class="panel" hidden>
+        <p id="watch" class="big">Watch the TV</p>
+        <div id="mine" class="slab" hidden>
+          <p id="mineTier"></p>
+          <p id="mineAnswer"></p>
+          <p id="minePoints"></p>
+        </div>
+        <p id="mineWhy" hidden></p>
+        <button id="challengeBtn" class="primary" type="button" hidden></button>
+        <p id="challenged" class="dim" hidden>Challenge sent. Everyone votes next.</p>
+      </div>
+      <div id="vote" class="panel" hidden>
+        <h2>Should this count?</h2>
+        <ul id="votes"></ul>
+      </div>
+      <p id="live" class="sr" role="status"></p>
+    </section>
+
+    <section id="final" hidden>
+      <div id="place" class="slab"><h1 id="placeNo"></h1><p id="placeDepth"></p></div>
+      <p id="finalNote" class="dim" hidden></p>
+      <ul id="moments"></ul>
+      <h2>Final depths</h2>
+      <ol id="standings"></ol>
+    </section>
+  </main>
+
+  <footer id="foot" hidden>
+    <p id="footMsg" class="msg" role="alert"></p>
+    <div id="footBtns">
+      <button id="startBtn" class="primary" type="button">Start the game</button>
+      <button id="againBtn" class="primary" type="button">Play again</button>
+      <button id="lobbyBtn" type="button">Back to lobby</button>
+    </div>
+  </footer>
+
+  <div id="paused" hidden>
+    <p class="big">Paused</p>
+    <p id="pausedText" class="dim"></p>
+    <button id="resumeBtn" class="primary" type="button">Resume</button>
+  </div>
+
+  <p id="net" role="status" hidden></p>
+
+  <div id="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle" hidden>
+    <div class="menuHead"><h2 id="menuTitle" tabindex="-1"></h2><button id="menuClose" type="button">Close</button></div>
+    <div id="menuList">
+      <button id="mPause" type="button"></button>
+      <button id="mSkip" type="button"></button>
+      <button id="mKick" type="button" aria-expanded="false">Remove a player</button>
+      <ul id="kickList" hidden></ul>
+      <button id="mEnd" type="button">End game</button>
+      <button id="mLeave" type="button">Leave</button>
+    </div>
+    <div id="confirm" hidden>
+      <p id="confirmText"></p>
+      <button id="confirmYes" class="danger" type="button"></button>
+      <button id="confirmNo" type="button"></button>
+    </div>
+    <p id="menuMsg" class="msg" role="alert"></p>
+  </div>
+</div>
+<noscript>Sinkhole needs JavaScript to run. Turn it on and reload.</noscript>
+</body>
+</html>
