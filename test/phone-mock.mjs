@@ -19,7 +19,7 @@ export function scene(name, { host = false, n = 5, long = false, me = 1, room = 
   const you = { id: 'p' + me, isHost: players[me].isHost, locked: null, rejected: null, canChallenge: false, challenged: false, votes: {}, active: true };
   const ms = { intro: 4500, answer: 25000, reveal: 24000, vote: 15000 }[base] ?? null;
   const s = { room, phase: base, paused: false, remainingMs: ms, durationMs: ms, round: base === 'lobby' ? 0 : 3, rounds: 7, gameNo: 1,
-    settings: { clash: 'fastest', rounds: 7, seconds: 25, cats: CATS.map(c => c.id), votes: true }, categories: CATS,
+    settings: { clash: 'fastest', rounds: 7, seconds: 25, cats: CATS.map(c => c.id), votes: true, order: 'low' }, categories: CATS,
     prompt: ['lobby', 'final'].includes(base) ? null : { id: 'q1', ...(long ? LONG : { text: 'Name something you squeeze', note: 'With your hands, in ordinary life.' }), category: 'c5', categoryName: 'Around the House' },
     players, reveal: null, challenges: [], lastVote: null, final: null, you };
   if (base === 'answer' && name !== 'late') { s.remainingMs = 17000; players.forEach((p, i) => { p.locked = i > 2; }); }
@@ -128,7 +128,7 @@ async function check() {
     await p.click('#joinBtn'); assert.match(await h.text('#joinMsg'), /4 letters/);
     await p.fill('#code', 'bdfg'); await p.click('#joinBtn'); assert.match(await h.text('#joinMsg'), /name/i);
     await p.fill('#name', '  Priya '); await p.press('#name', 'Enter'); await p.waitForSelector('#lobby:visible');
-    assert.deepEqual(h.sent('join'), [{ t: 'join', room: 'BDFG', name: 'Priya' }]);
+    assert.deepEqual(h.sent('join'), [{ t: 'join', room: 'BDFG', name: 'Priya', seen: [] }]);
     assert.equal(await p.evaluate(() => JSON.parse(localStorage['sinkhole.rooms']).BDFG.token), 'tok-1'); assert.match(p.url(), /\?r=BDFG$/);
   });
   for (const [code, msg, want] of [['noroom', 'x', /no room/i], ['full', 'x', /full/], ['badname', 'Someone here already has that name.', /already has/], ['busy', '', /busy/]])

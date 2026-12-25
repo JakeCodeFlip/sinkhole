@@ -40,6 +40,7 @@ input::placeholder{color:#94857A;opacity:1;font-weight:500}
 #app[data-deep="1"] #ground{--a:#4E3A36;--b:#433033;--c:#352830;--d:#271E27}
 #app[data-deep="2"] #ground{--a:#40384A;--b:#373044;--c:#2C2839;--d:#211D2B}
 #app[data-deep="3"] #ground{--a:#2C3F50;--b:#263546;--c:#1F2A39;--d:#19202C}
+:root[data-theme]:not([data-theme=cave]) #app #ground{--a:var(--g0);--b:var(--g1);--c:var(--g2);--d:var(--g3)}
 #app[data-phase=reveal] #ground{height:42%}
 #ground path{transition:fill .8s}
 .g1{fill:var(--a)}.g2{fill:var(--b)}.g3{fill:var(--c)}.g4{fill:var(--d)}.gem{fill:var(--t15)}

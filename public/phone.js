@@ -1,6 +1,7 @@
 // The phone: join, answer, vote, and (for the host) run the game.
 // Everything is drawn from the latest snapshot; nodes are updated in place so typing and focus survive.
-import { connect, store, TIER, COLORS, CLASH } from '/net.js';
+import { connect, store, COLORS, CLASH, ORDER } from '/net.js';
+import { THEME_IDS, THEME_LABEL, tierName, wear } from '/themes.js';
 
 const $ = id => document.getElementById(id);
 const app = $('app'), form = $('answerForm'), input = $('answer');
@@ -84,7 +85,7 @@ const net = connect({
   hello() {
     if (!session) return null;
     awaiting = true;
-    return { t: 'join', room: session.room, name: session.name, ...(session.token ? { token: session.token } : {}) };
+    return { t: 'join', room: session.room, name: session.name, seen: played(), ...(session.token ? { token: session.token } : {}) };
   },
   onStatus(up) {
     online = up;
@@ -109,7 +110,7 @@ function join(room, name) {
   const token = rooms()[room]?.token;
   session = { room, name, token };
   out.set(null); setJoinMsg('');
-  if (online) { awaiting = true; send({ t: 'join', room, name, ...(token ? { token } : {}) }); }
+  if (online) { awaiting = true; send({ t: 'join', room, name, seen: played(), ...(token ? { token } : {}) }); }
   clearTimeout(joinTimer);
   joinTimer = setTimeout(() => { if (!S && session) { session.slow = true; render(); } }, 6000);
   render();
@@ -128,7 +129,7 @@ function onState(s) {
   if (!s.you) return;
   const was = S;
   s.until = s.remainingMs == null ? null : Date.now() + s.remainingMs;
-  S = s;
+  S = s; if (S.prompt) played(S.prompt.id); if (document.documentElement.dataset.theme !== (S.theme || 'cave')) wear(S.theme);
   const key = `${s.room}:${s.gameNo}:${s.round}`;
   if (key !== roundKey) {
     roundKey = key; input.value = ''; stopPending(); setMsg();
@@ -348,20 +349,25 @@ function kickButton(li, p, on) {
 }
 
 /* settings */
+// Prompts this person has already played, so the next room can avoid them.
+function played(id) { const s = store.get('sinkhole.played') || []; if (id && s.at(-1) !== id) store.set('sinkhole.played', s.filter(x => x !== id).concat(id).slice(-1000)); return s; }
 const change = (k, v) => { guess[k] = { value: v, until: Date.now() + 2500 }; if (!send({ t: 'settings', patch: { [k]: v } })) delete guess[k]; render(); };
+const ORDER_WHY = { low: 'Builds up to the best answer.', high: 'The best answer comes first.', random: 'Nobody can tell from the order who won.' };
 function option(name, value, title, why) {
   const l = el('label', 'opt'), i = el('input'), t = el('span', 'optText');
   i.type = 'radio'; i.name = name; i.value = value; t.append(el('b', '', title)); if (why) t.append(el('small', '', why)); l.append(i, t); return l;
 }
 function buildSettings() {
   for (const k of ['fastest', 'half', 'zero', 'none']) $('setClash').append(option('clash', k, CLASH[k], CLASH_WHY[k]));
+  const looks = el('div'); $('setTheme').append(looks); for (const k of [...THEME_IDS, 'shuffle']) looks.append(option('theme', k, THEME_LABEL(k)));
+  for (const k of ['low', 'high', 'random']) $('setOrder').append(option('order', k, ORDER[k], ORDER_WHY[k]));
   for (const n of [5, 7, 10]) $('setRounds').append(option('rounds', n, n));
   for (const n of [20, 25, 35, 45]) $('setSeconds').append(option('seconds', n, n));
   $('setVotes').append(option('votes', 'true', 'Vote on them', 'Players can argue for an answer. If the room agrees, it scores 30 points.'), option('votes', 'false', 'No voting', "If it isn’t on the list, it doesn’t count."));
   $('settings').addEventListener('submit', e => e.preventDefault());
   $('settings').addEventListener('change', e => {
     const { name, value, checked } = e.target;
-    if (name === 'clash') change('clash', value);
+    if (name === 'clash' || name === 'order' || name === 'theme') change(name, value);
     else if (name === 'rounds' || name === 'seconds') change(name, Number(value));
     else if (name === 'votes') change('votes', value === 'true');
     else if (name === 'cat') {
@@ -372,7 +378,7 @@ function buildSettings() {
   });
 }
 function drawSettings() {
-  for (const k of ['clash', 'rounds', 'seconds', 'votes']) for (const i of $('settings').elements[k]) { const on = i.value === String(setting(k)); if (i.checked !== on) i.checked = on; }
+  for (const k of ['theme', 'clash', 'order', 'rounds', 'seconds', 'votes']) for (const i of $('settings').elements[k]) { const on = i.value === String(setting(k)); if (i.checked !== on) i.checked = on; }
   const cats = setting('cats');
   let box = $('setCats').querySelector('div'); if (!box) $('setCats').append(box = el('div'));
   list(box, S.categories, c => c.id, c => {
@@ -418,13 +424,13 @@ function drawReveal() {
   if (open) {
     const none = r.status === 'none', why = none ? 'No answer locked in.' : whyClash(r);
     attr($('mine'), 'data-tier', none ? 0 : r.tier); $('mine').classList.toggle('dead', !r.points);
-    txt($('mineTier'), none ? 'Nothing' : TIER[r.tier] ?? '');
+    txt($('mineTier'), none ? 'Nothing' : tierName(S.theme, r.tier));
     txt($('mineAnswer'), none ? '' : r.answer); show($('mineAnswer'), !none);
     txt($('minePoints'), r.points ? `+${r.points} points, ${metres(r.points)} deeper` : '0 points');
     txt($('mineWhy'), why); show($('mineWhy'), !!why);
     if (shownResult !== roundKey) {
       shownResult = roundKey;
-      txt($('live'), none ? 'No answer locked in. 0 points.' : `${TIER[r.tier] ?? ''}. ${r.answer}. ${r.points} points. ${why}`);
+      txt($('live'), none ? 'No answer locked in. 0 points.' : `${tierName(S.theme, r.tier)}. ${r.answer}. ${r.points} points. ${why}`);
       buzz(r.tier >= 85 && r.points ? [40, 60, 40, 60, 120] : r.points ? 40 : [20, 40, 20]);
     }
   } else show($('mineWhy'), false);

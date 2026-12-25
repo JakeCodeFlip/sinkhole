@@ -3,9 +3,14 @@ html{font-size:min(100vw/192,100vh/108);--mx:4vw;--my:4vh;overflow:hidden}
 body{overflow:hidden;font-size:2.8rem;line-height:1.25;cursor:default;user-select:none;-webkit-user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #surface,#section{opacity:0;transition:opacity .5s}
-#section{transform:translateY(6%);transition:opacity .45s,transform .8s cubic-bezier(.2,.8,.2,1)}
+/* Canvases nobody can see give their memory back: consoles have little to spare. */
+body:not([data-screen=start]) #surface{display:none}
+[data-gfx="1"] .hang,[data-gfx="2"] .hang{will-change:auto}
+[data-gfx="1"] .sway .hang,[data-gfx="2"] .sway .hang{animation:none}
+[data-gfx="2"] #dust{display:none}
+#section{transform:translateY(6%);visibility:hidden;transition:opacity .45s,transform .8s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
 [data-screen=start] #surface{opacity:1}
-[data-screen=reveal] #section{opacity:1;transform:none}
+[data-screen=reveal] #section{opacity:1;transform:none;visibility:visible;transition-delay:0s}
 .screen{position:fixed;inset:var(--my) var(--mx);visibility:hidden;opacity:0;transition:opacity .3s}
 [data-screen=start] #start,[data-screen=lobby] #lobby,[data-screen=play] #play,[data-screen=reveal] #reveal,[data-screen=vote] #vote,[data-screen=final] #final{visibility:visible;opacity:1}
 ul,ol{list-style:none;padding:0}
@@ -33,7 +38,7 @@ button[aria-disabled=true]{background:var(--panel2);color:var(--dim)}
 #title{position:absolute;left:0;right:0;top:8rem;display:flex;font:800 50rem/1 var(--display);height:42.5rem;line-height:50rem;letter-spacing:-.005em;color:var(--ink)}
 #bigO{position:relative;color:var(--lamp)}
 #bigO b{display:block;font-weight:800;transform:translateY(27rem)}
-#bigO i{position:absolute;left:calc(50% - .4rem);top:-20rem;width:.8rem;height:58rem;background:#B8A998}
+#bigO i{position:absolute;left:calc(50% - .4rem);top:-20rem;width:.8rem;height:58rem;background:var(--rope,#B8A998)}
 .pitch{position:absolute;left:0;bottom:1rem;width:92rem}
 .pitch p{font:600 5rem/1.12 var(--display);margin-bottom:3.4rem;max-width:88rem}
 
@@ -45,16 +50,16 @@ button[aria-disabled=true]{background:var(--panel2);color:var(--dim)}
 #url{font:800 6rem/1.15 var(--display);white-space:nowrap;margin-bottom:.8rem;height:7rem}
 #code{font:800 24rem/.82 var(--display);color:var(--lamp);letter-spacing:.01em;margin:13.4rem 0 0 -.6rem;white-space:nowrap}
 #topics{font-size:2.4rem;line-height:1;color:var(--dim);margin-top:.6rem}
-.rules{position:absolute;right:0;top:8.4rem;width:70rem;display:flex;flex-direction:column;gap:1.6rem}
+.rules{position:absolute;right:0;top:7.4rem;width:70rem;display:flex;flex-direction:column;gap:1.2rem}
 .sets{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.set{position:relative;text-align:left;padding:1.1rem 1.8rem 1.3rem;background:var(--panel);display:block}
+.set{position:relative;text-align:left;padding:.8rem 1.8rem 1rem;background:var(--panel);display:block}
 .set span{display:block;font-size:2.4rem;color:var(--dim);line-height:1.2}
 .set::after{content:"";position:absolute;right:1.8rem;top:50%;width:1.8rem;height:2.4rem;margin-top:-1.2rem;background:var(--lamp);clip-path:polygon(0 0,100% 50%,0 100%)}
 .set b{display:block;font:800 3.5rem/1.1 var(--display);white-space:nowrap}
 #cats{display:flex;flex-wrap:wrap;gap:.8rem}
 .cat{font:700 2.4rem/1 var(--body);padding:.95rem 1.4rem 1.05rem;background:transparent;color:var(--dim);box-shadow:inset 0 0 0 .2rem var(--line);text-decoration:line-through;flex:1 0 auto}
 .cat[aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -.4rem 0 var(--lamp);text-decoration:none}
-#startgame{align-self:stretch;margin-top:1.6rem}
+#startgame{align-self:stretch;margin-top:1rem}
 #empty{position:absolute;left:0;right:0;bottom:10rem;text-align:center;font:600 4rem/1 var(--display);color:var(--ink)}
 
 /* question */
@@ -81,7 +86,7 @@ button[aria-disabled=true]{background:var(--panel2);color:var(--dim)}
 
 /* rig: one rail, one rope each, on every screen that has players */
 #rig{position:fixed;left:0;top:0;width:100%;height:0;transition:transform .8s cubic-bezier(.3,.9,.3,1),opacity .3s;pointer-events:none}
-#rail{position:absolute;left:0;top:0;width:100%;height:1.4rem;background:#6E5648;box-shadow:inset 0 -.5rem 0 #4A3832}
+#rail{position:absolute;left:0;top:0;width:100%;height:1.4rem;background:var(--rail,#6E5648);box-shadow:inset 0 -.5rem 0 var(--rail2,#4A3832)}
 [data-screen=start] #rig,[data-screen=vote] #rig,[data-screen=final] #rig,[data-screen=wait] #rig{opacity:0;visibility:hidden}
 .col{position:absolute;left:0;top:0;text-align:center;transition:transform .9s cubic-bezier(.4,0,.2,1)}
 .col.new{transition:none}
@@ -91,17 +96,17 @@ button[aria-disabled=true]{background:var(--panel2);color:var(--dim)}
 .pdepth{font:600 2.6rem/2.8rem var(--display);color:var(--dim);font-variant-numeric:tabular-nums}
 .pdepth.bump{color:var(--lamp)}
 .hang{will-change:transform;position:absolute;left:0;top:7.8rem;width:100%;transform-origin:50% 0}
-.rope{position:absolute;left:calc(50% - .2rem);top:0;width:.4rem;height:1px;background:#B8A998;transform-origin:50% 0}
+.rope{position:absolute;left:calc(50% - .2rem);top:0;width:.4rem;height:1px;background:var(--rope,#B8A998);transform-origin:50% 0}
 .lamp{position:absolute;left:50%;top:0;width:0;height:0}
 .lamp svg{position:absolute;overflow:visible;display:block}
-.cone{position:absolute;opacity:0;transition:opacity .25s;background:rgba(255,214,110,.17);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
-.cone::after{content:"";position:absolute;inset:0;background:rgba(255,226,150,.18);clip-path:polygon(46% 0,54% 0,74% 100%,26% 100%)}
+.cone{position:absolute;opacity:0;transition:opacity .25s;background:rgba(var(--beam,255,214,110),.17);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
+.cone::after{content:"";position:absolute;inset:0;background:rgba(var(--beam,255,226,150),.18);clip-path:polygon(46% 0,54% 0,74% 100%,26% 100%)}
 .lit>.cone{opacity:1}
 .ease .rope,.ease .lamp{transition:transform .9s cubic-bezier(.4,0,.2,1)}
 .sway .hang{animation:sway 5s ease-in-out infinite alternate}
 @keyframes sway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
 .off{opacity:.5}
-.lens{fill:#57454A}.lit .lens{fill:#FFF9E0}
+.lens{fill:var(--line)}.lit .lens{fill:#FFF9E0}
 .lid{display:none}.sulk .lid{display:block}
 .lit .rim{fill:#FFC93C}
 .tick{position:absolute;font:700 2.4rem/1 var(--body);background:var(--lamp);color:var(--void);padding:.5rem 1rem .6rem;left:50%;transform:translateX(-50%);white-space:nowrap;display:none}
@@ -184,7 +189,7 @@ body:not([data-screen=reveal]) #callout{display:none}
 .finalbtns{position:absolute;left:0;right:0;bottom:0;display:flex;gap:2rem;align-items:center}
 #fnotice{font-size:2.6rem;line-height:1.2;margin-left:2rem;flex:1}
 
-.cover{position:fixed;inset:0;background:rgba(20,15,20,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cover{position:fixed;inset:0;background:var(--void);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .cover .big{font:800 24rem/.9 var(--display)}
 .cover .sub{font:600 4.8rem/1.2 var(--display);color:var(--dim);margin:2rem 0 5rem}
 .cover div{display:flex;gap:2.4rem;justify-content:center}

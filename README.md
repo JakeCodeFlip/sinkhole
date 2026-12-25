@@ -35,9 +35,18 @@ TV: http://localhost:3000/tv. Phones on the same Wi-Fi: use your computer's netw
 
 - 7 prompts, 25 seconds each. Wrong answers don't cost you anything; keep trying until time runs out.
 - Spelling is forgiving. If the game corrects you, submit again to confirm.
-- Every point is 10 metres: Topsoil 10, Fool's Gold 15 (feels clever, but isn't), Limestone 30, Crystal 60, Deep Vein 85, Motherlode 100.
+- Every point is 10 metres: six levels worth 10, 15 (feels clever, but isn't), 30, 60, 85 and 100. In the cave they are Topsoil, Fool's Gold, Limestone, Crystal, Deep Vein and Motherlode.
 - Same answer as someone else? By default the fastest gets full points and the rest get nothing. In the lobby you can switch to half each, everyone cancels out, or no penalty.
 - Rejected answer that should count? Press the challenge button on your phone during the reveal and the room votes. Win and it's worth 30.
+
+## Lobby settings
+
+- **Theme:** Cave, Space, Under the Sea, Christmas, Haunted House, Candy, Code Rain, or shuffle to change every round.
+- **Reveal answers:** lowest first, winner first, or random so nobody can guess who won from the order.
+- Prompts per game, seconds, topics, what happens when answers match, and whether players can vote on rejected answers.
+
+Prompts don't repeat until you have played every one in your chosen topics. The TV and each phone remember what has been played.
+On an Xbox the TV page uses lighter graphics. If the browser ever crashes mid-game, reopen the page: it rejoins by itself and turns the graphics down further.
 
 ## Change the questions
 

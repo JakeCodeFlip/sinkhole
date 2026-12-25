@@ -11,6 +11,10 @@ ocean/fish/krill/pixel-art look, tier names, taglines, or question wording.
 60 Crystal (uncommon) · 85 Deep Vein (obscure) · 100 Motherlode (1-2 per prompt: rare AND delightful, gettable by a sharp player)
 Tier colors: 10 #A87B52 · 15 #E3A72B · 30 #D3CAB6 · 60 #4FD0C0 · 85 #FF6240 · 100 #FFF0A3 (glows)
 
+## Themes
+public/themes.js holds each theme's name, six tier names and colours (server, phone and TV all read it); public/scenery.js holds its TV artwork.
+settings.theme is a theme id or 'shuffle'; state.theme is always the theme to show right now. The names and colours below describe the default, Cave.
+
 ## Look
 A geological cross-section, lit by headlamps. Warm earth at the surface, colder and darker further down, glowing minerals.
 Mine-sign typography: Barlow Condensed 800/600 (display), Barlow 500/700 (body), self-hosted in /fonts:
@@ -30,7 +34,8 @@ Never use innerHTML with names or answers. Use textContent.
 Client to server:
 - {t:'create', seen:[promptIds]} TV makes a room -> {t:'created', room, tvToken}
 - {t:'tv', room, tvToken} TV reattaches after refresh/drop
-- {t:'join', room, name, token?} phone joins or rejoins -> {t:'joined', room, id, token}
+- {t:'report', was, gfx} TV came back after its page died mid-game (logged only)
+- {t:'join', room, name, token?, seen?:[promptIds]} phone joins or rejoins -> {t:'joined', room, id, token}
 - {t:'answer', text} -> {t:'result', status:'locked'|'reject'|'confirm', text, suggestion?}
   'confirm' means a spelling correction: put `suggestion` in the input and ask them to submit again. Submitting it again locks it.
   A reject does not end the turn; keep trying until time runs out. Locking is final.
@@ -45,13 +50,13 @@ Error codes: noroom, full, badname, kicked, badtv, busy, toofew, notallowed.
 
 State snapshot:
 { room, phase:'lobby'|'intro'|'answer'|'reveal'|'vote'|'final', paused, remainingMs, durationMs, round (1-based), rounds, gameNo,
-  settings:{clash:'fastest'|'half'|'zero'|'none', rounds:5|7|10, seconds:20|25|35|45, cats:[ids], votes:true|false},
+  settings:{clash:'fastest'|'half'|'zero'|'none', rounds:5|7|10, seconds:20|25|35|45, cats:[ids], votes:true|false, order:'low'|'high'|'random'},
   categories:[{id,name,count}],
   prompt:{id,text,note,category,categoryName} | null   (null in lobby/final),
   players:[{id,name,color(0-11 index),connected,isHost,score,locked,active}],   (join order; active=false means joined mid-round, plays from next round)
   reveal: null | {results:[{id,answer,tier,points,status,ms,taker}], examples:[{text,tier}], perfect:{text,tier}}   (present in reveal and vote),
      status: 'ok' | 'clash' (same answer; points already reduced; taker = id of the player who got it first, in 'fastest' mode) | 'none' (no answer).
-     results are sorted from fewest tier points to most: reveal them in that order. tier is the answer's own value, points is what was awarded.
+     results come in the order to reveal them (settings.order: lowest first, winner first or random; same answers stay together). tier is the answer's own value, points is what was awarded.
      During reveal, players[].score ALREADY includes this round, so animate from score-points to score.
      examples = up to 5 answers nobody gave, across tiers.
   challenges:[{id,playerId,text,yes,no,result:null|true|false}],  (vote phase, and results shown in next phase's `lastVote`)

@@ -10,7 +10,7 @@ const LONG = ['The last bit of toothpaste in the tube', 'Accordion', 'A pufferfi
 const CATS = ['Everyday life', 'Food and drink', 'Animals', 'Film and TV', 'Music', 'Places', 'Science', 'Sport and games', 'History', 'Words', 'Brands', 'Books and myths'].map((name, i) => ({ id: 'c' + i, name, count: 20 + i }));
 const scene = { phase: 'lobby', n: 8, at: 0, round: 3, paused: 0, clash: 'fastest', prompt: 0, lock: 3, vote: 2, last: 0, freeze: 0, off: 0 };
 const PROMPTS = [{ id: 'p1', text: 'Name something you squeeze', note: 'Objects, not people.', category: 'c0', categoryName: 'Everyday life' }, { id: 'p2', text: 'Name a thing in a kitchen that would be alarming to hear moving around at three in the morning', note: 'It has to normally live in a kitchen, and it cannot be a person or a pet you already know about.', category: 'c1', categoryName: 'Food and drink' }];
-let settings = { clash: 'fastest', rounds: 7, seconds: 25, cats: CATS.map(c => c.id), votes: true }, t0 = Date.now();
+let settings = { clash: 'fastest', rounds: 7, seconds: 25, cats: CATS.map(c => c.id), votes: true, order: 'low' }, t0 = Date.now();
 const durations = n => ({ lobby: null, intro: 4500, answer: settings.seconds * 1000, reveal: Math.min(20000, 5000 + 1600 * n), vote: 15000, final: null });
 function state() {
   const { phase, n } = scene, dur = durations(n)[phase], tiers = [10, 10, 15, 30, 30, 60, 60, 85, 85, 85, 100, 100];

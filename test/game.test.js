@@ -172,3 +172,18 @@ test('net.js notices a dead socket quickly after waking or sending', async t => 
   alive = false; wake[0](); await sleep(3200); assert.equal(socks.length, 2); assert.deepEqual(up, [true, false, true]); assert.match(socks[1].sent[0], /join/);
   net.send({ t: 'answer', text: 'x' }); await sleep(3200); assert.equal(socks.length, 3);
 });
+
+for (const [order, check] of [['low', s => assert.deepEqual(s, [0, 10, 30, 100])], ['high', s => assert.deepEqual(s, [100, 30, 10, 0])], ['random', s => assert.deepEqual([...s].sort((a, b) => a - b), [0, 10, 30, 100])]])
+  test(`reveal order: ${order}`, async t => {
+    const { tv, phones, skip } = await setup(t, 4); assert.equal(tv.state.settings.order, 'low');
+    phones[0].send({ t: 'settings', patch: { order } }); await tv.until(x => x.state.settings.order === order); phones[0].send({ t: 'start' }); await tv.until(x => x.state.phase === 'intro'); await skip('answer');
+    await say(phones[0], 'accordion'); await say(phones[1], 'whoopee cushion'); await say(phones[2], 'lemon'); await skip('reveal'); check(tv.state.reveal.results.map(r => r.tier));
+  });
+
+test('no prompt repeats until all have been played, and phones carry that to a new room', async t => {
+  const { g, room, client } = await setup(t, 1), all = room.bank.prompts.length, asked = []; room.settings.rounds = 5;
+  for (let i = 0; i < 2; i++) { const q = room.pickPrompts(); assert.equal(q.length, 5); for (const p of q) { asked.push(p.id); room.seen.set(p.id, 1e9 + asked.length); } }
+  assert.equal(new Set(asked).size, 10); const third = room.pickPrompts().map(p => p.id); assert.equal(third.filter(id => !asked.includes(id)).length, all - 10); assert.ok(third.includes(asked[0]));
+  const tv2 = await client({ t: 'create' }), made = await tv2.got('created'), long = Array.from({ length: 1000 }, (_, i) => 'some-long-prompt-id-' + i); const p = await client({ t: 'join', room: made.room, name: 'Al', seen: long.concat(asked) }); await p.got('joined');
+  const next = g.rooms.get(made.room).pickPrompts().map(p => p.id); assert.equal(next.filter(id => !asked.includes(id)).length, all - 10);
+});

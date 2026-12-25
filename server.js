@@ -34,7 +34,7 @@ export function createGameServer({ bank = loadBank(), log = console.log } = {}) 
     });
   });
 
-  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
   wss.on('connection', ws => {
     let room = null, tokens = 40, last = Date.now(); ws.alive = true;
     const fail = (code, msg) => send(ws, { t: 'error', code, msg });
@@ -58,6 +58,7 @@ export function createGameServer({ bank = loadBank(), log = console.log } = {}) 
           case 'join': {
             const r = find(); if (!r) return fail('noroom', 'No room has that code. Check the TV.');
             const got = r.join(ws, m.name, typeof m.token === 'string' ? m.token : null); if (got.error) return fail(...got.error);
+            r.learn(m.seen);
             enter(r); return send(ws, { t: 'joined', room: r.code, id: got.player.id, token: got.player.token });
           }
           default: { const e = room?.handle(ws, m); if (Array.isArray(e)) fail(...e); }

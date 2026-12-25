@@ -1,0 +1,12 @@
+// Dev check: screenshots of every theme. node test/themes.mjs [dir] [theme,theme]
+import { chromium } from 'playwright-core'; import WebSocket from 'ws'; import fs from 'node:fs'; import { createGameServer } from '../server.js'; import { THEME_IDS } from '../public/themes.js';
+const dir = process.argv[2] || '/tmp/themes', ids = process.argv[3]?.split(',') || THEME_IDS; fs.mkdirSync(dir, { recursive: true }); const g = createGameServer({ log: () => {} }); await new Promise(r => g.server.listen(0, r)); const port = g.server.address().port, sleep = ms => new Promise(r => setTimeout(r, ms));
+const br = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }), tv = await br.newPage({ viewport: { width: 1920, height: 1080 } }), bad = []; tv.on('pageerror', e => bad.push('tv ' + e.message));
+await tv.goto(`http://127.0.0.1:${port}/tv`); await sleep(500); await tv.keyboard.press('Enter'); while (!g.rooms.size) await sleep(50); const room = [...g.rooms.values()][0];
+const ph = await (await br.newContext({ viewport: { width: 390, height: 780 } })).newPage(); ph.on('pageerror', e => bad.push('phone ' + e.message)); await ph.goto(`http://127.0.0.1:${port}/?r=${room.code}`); await ph.locator('input:visible').last().fill('Sam'); await ph.keyboard.press('Enter');
+const ws = await Promise.all(['Priya', 'Maximiliano', 'Jo', 'Big Dave', 'Zed', 'Kit'].map(name => new Promise(r => { const w = new WebSocket(`ws://127.0.0.1:${port}/ws`); w.on('open', () => { w.send(JSON.stringify({ t: 'join', room: room.code, name })); r(w); }); }))); while (room.players.length < 7) await sleep(20);
+for (const id of ids) { if (room.phase !== 'lobby') room.control({ t: 'lobby' }); room.setSettings({ theme: id, order: 'low' }); await sleep(1300); await tv.screenshot({ path: `${dir}/${id}-1lobby.png` });
+  room.control({ t: 'start' }); for (const [i, p] of room.players.entries()) p.score = 40 + i * 35; room.phaseAt = 0; room.control({ t: 'next' }); const L = room.prompt.index.list, by = t => L.find(a => a.tier === t).text; await sleep(2600);
+  ws.forEach((w, i) => w.send(JSON.stringify({ t: 'answer', text: by([15, 30, 60, 85, 100, 10][i]) }))); await sleep(500); await tv.screenshot({ path: `${dir}/${id}-2answer.png` }); await ph.screenshot({ path: `${dir}/${id}-4phone.png` });
+  room.phaseAt = 0; room.control({ t: 'next' }); await sleep(10800); await tv.screenshot({ path: `${dir}/${id}-3reveal.png` }); }
+console.log(bad.length ? bad : 'no page errors'); await br.close(); ws.forEach(w => w.close()); await g.stop(); process.exit(0);

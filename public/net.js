@@ -1,7 +1,7 @@
 // Shared by phone and TV. Reconnects by itself and keeps clocks honest.
-export const TIER = { 10: 'Topsoil', 15: "Fool's Gold", 30: 'Limestone', 60: 'Crystal', 85: 'Deep Vein', 100: 'Motherlode' };
 export const COLORS = ['#FFC93C', '#5CC8FF', '#FF7A6B', '#8EE06B', '#D59BFF', '#FF9F40', '#4FE0C2', '#FF8FCB', '#C9D94A', '#9DB2FF', '#E8C9A0', '#F2F2F2'];
 export const CLASH = { fastest: 'Fastest gets it all', half: 'Split: half each', zero: 'Everyone cancels out', none: 'No penalty' };
+export const ORDER = { low: 'Lowest first', high: 'Winner first', random: 'Random' };
 export const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} },
